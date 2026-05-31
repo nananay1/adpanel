@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdPanel — Reklam Gəlir Sistemi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0a1628;
+  --navy-2: #112040;
+  --navy-3: #1a3060;
+  --accent: #2563eb;
+  --accent-light: #3b82f6;
+  --gold: #f59e0b;
+  --surface: #f8fafc;
+  --surface-2: #f1f5f9;
+  --border: rgba(15,30,60,0.10);
+  --border-strong: rgba(15,30,60,0.18);
+  --text-primary: #0a1628;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --white: #ffffff;
+  --green: #059669;
+  --red: #dc2626;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(10,22,40,0.06), 0 4px 16px rgba(10,22,40,0.06);
+  --shadow-md: 0 4px 24px rgba(10,22,40,0.10);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--surface);
+  color: var(--text-primary);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  background: var(--navy);
+  height: 56px;
+  display: flex;
+  align-items: center;
+  padding: 0 2rem;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-logo {
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+.topbar-logo span { color: var(--gold); }
+.topbar-spacer { flex: 1; }
+.topbar-step-label {
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+  font-family: 'DM Mono', monospace;
+}
+
+/* ── PROGRESS BAR ── */
+.progress-wrap {
+  background: var(--navy-2);
+  height: 3px;
+}
+.progress-bar {
+  height: 3px;
+  background: var(--gold);
+  transition: width 0.4s cubic-bezier(.4,0,.2,1);
+}
+
+/* ── LAYOUT ── */
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+/* ── STEP INDICATOR ── */
+.step-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 2.5rem;
+}
+.step-dot-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+.step-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-family: 'DM Mono', monospace;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.step-dot.active {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+.step-dot.done {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+.step-dot.done::after { content: '✓'; font-size: 11px; }
+.step-dot-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.step-dot-label.active { color: var(--navy); font-weight: 500; }
+.step-connector {
+  flex: 1;
+  height: 1px;
+  background: var(--border-strong);
+  margin: 0 12px;
+  transition: background 0.3s;
+}
+.step-connector.done { background: var(--green); }
+
+/* ── CARD ── */
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 2rem;
+  margin-bottom: 1rem;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.card-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  font-size: 16px;
+}
+.card-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+.card-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* ── FORM ── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-full { grid-column: 1 / -1; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+.field input, .field select {
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--text-primary);
+  background: var(--white);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field input:focus, .field select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+}
+.field input::placeholder { color: var(--text-muted); }
+
+/* ── PLAN CARDS ── */
+.plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 1.25rem 0; }
+.plan-card {
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  background: var(--white);
+}
+.plan-card:hover { border-color: var(--accent-light); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.plan-card.selected {
+  border-color: var(--navy);
+  background: #f0f4ff;
+  box-shadow: 0 0 0 1px var(--navy);
+}
+.plan-badge {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--gold);
+  color: var(--navy);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.plan-tier {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.plan-price {
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.plan-price sub { font-size: 13px; font-weight: 400; color: var(--text-secondary); vertical-align: baseline; }
+.plan-divider { height: 1px; background: var(--border); margin: 12px 0; }
+.plan-features { font-size: 12px; color: var(--text-secondary); line-height: 1.8; }
+.plan-features strong { color: var(--text-primary); }
+
+/* ── METRICS ── */
+.metric-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 1.25rem 0; }
+.metric-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+}
+.metric-box-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
+.metric-box-value { font-size: 20px; font-weight: 600; color: var(--text-primary); font-family: 'DM Mono', monospace; }
+.metric-box-unit { font-size: 12px; font-weight: 400; color: var(--text-muted); }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+
+/* ── INFO ROW ── */
+.info-table { width: 100%; border-collapse: collapse; }
+.info-table tr td { padding: 9px 0; font-size: 13px; border-bottom: 1px solid var(--border); }
+.info-table tr:last-child td { border-bottom: none; }
+.info-table td:first-child { color: var(--text-muted); }
+.info-table td:last-child { text-align: right; font-weight: 500; color: var(--text-primary); }
+
+/* ── INCOME INPUTS ── */
+.income-row {
+  display: grid;
+  grid-template-columns: 1fr 180px 60px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.income-row:last-of-type { border-bottom: none; }
+.income-row label { font-size: 13px; color: var(--text-secondary); }
+.income-row input {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-family: 'DM Mono', monospace;
+  font-size: 14px;
+  color: var(--text-primary);
+  outline: none;
+  background: var(--white);
+  text-align: right;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.income-row input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.10); }
+.income-row .unit { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+
+/* ── HIGHLIGHT BOX ── */
+.highlight-strip {
+  background: var(--navy);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1.25rem 0;
+}
+.highlight-strip-label { font-size: 13px; color: rgba(255,255,255,0.6); margin-bottom: 3px; }
+.highlight-strip-sub { font-size: 11px; color: rgba(255,255,255,0.35); }
+.highlight-strip-value { font-size: 28px; font-weight: 600; color: var(--gold); font-family: 'DM Mono', monospace; }
+.highlight-strip-currency { font-size: 14px; color: rgba(255,255,255,0.5); margin-left: 4px; }
+
+/* ── BUTTONS ── */
+.btn-row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.75rem; }
+.btn {
+  height: 42px;
+  padding: 0 22px;
+  border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.15s;
+}
+.btn-primary { background: var(--navy); color: #fff; }
+.btn-primary:hover { background: var(--navy-3); }
+.btn-ghost { background: transparent; color: var(--text-secondary); border-color: var(--border-strong); }
+.btn-ghost:hover { background: var(--surface-2); }
+.btn-copy { background: var(--accent); color: #fff; }
+.btn-copy:hover { background: #1d4ed8; }
+
+/* ── OFFICIAL SUMMARY ── */
+.summary-doc {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.summary-doc-header {
+  background: var(--navy);
+  padding: 1.5rem 2rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.summary-doc-logo { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.9); letter-spacing: 0.04em; }
+.summary-doc-logo span { color: var(--gold); }
+.summary-doc-date { font-size: 11px; color: rgba(255,255,255,0.4); font-family: 'DM Mono', monospace; margin-top: 4px; }
+.summary-doc-name { font-size: 22px; font-weight: 600; color: #fff; margin-top: 1rem; }
+.summary-doc-meta { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 4px; line-height: 1.7; }
+
+.summary-doc-body { padding: 1.75rem 2rem; }
+
+.summary-section-title {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.summary-section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.pkg-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 1rem; }
+.pkg-card {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  text-align: center;
+}
+.pkg-card.active-pkg {
+  border-color: var(--navy);
+  border-width: 2px;
+  background: #f0f4ff;
+}
+.pkg-name { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--navy); margin-bottom: 6px; }
+.pkg-price { font-size: 18px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; font-family: 'DM Mono', monospace; }
+.pkg-price span { font-size: 11px; font-weight: 400; color: var(--text-muted); }
+.pkg-details { font-size: 11px; color: var(--text-secondary); line-height: 1.7; }
+.active-pkg-label {
+  display: inline-block;
+  background: var(--navy);
+  color: var(--gold);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 20px;
+  margin-bottom: 6px;
+}
+
+.summary-footer {
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+  padding: 1rem 2rem;
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ── BADGE ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #eff6ff;
+  color: var(--accent);
+  border: 1px solid #bfdbfe;
+}
+
+/* ── NOTE ── */
+.note {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #92400e;
+  margin-top: 1rem;
+}
+
+/* ── HIDE ── */
+.hidden { display: none !important; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .form-grid, .plan-grid, .metric-row { grid-template-columns: 1fr; }
+  .form-grid.cols-3 { grid-template-columns: 1fr 1fr; }
+  .pkg-row { grid-template-columns: 1fr; }
+  .container { padding: 1.5rem 1rem 3rem; }
+  .income-row { grid-template-columns: 1fr; gap: 6px; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">Ad<span>Panel</span></div>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-step-label" id="topStepLabel">Addım 1 / 3</div>
+</div>
+<div class="progress-wrap">
+  <div class="progress-bar" id="progressBar" style="width:33%"></div>
+</div>
+
+<div class="container">
+  <!-- STEP INDICATOR -->
+  <div class="step-row">
+    <div class="step-dot-wrap">
+      <div class="step-dot active" id="sd1">1</div>
+      <span class="step-dot-label active" id="sl1">İstifadəçi məlumatları</span>
+    </div>
+    <div class="step-connector" id="sc1"></div>
+    <div class="step-dot-wrap">
+      <div class="step-dot" id="sd2">2</div>
+      <span class="step-dot-label" id="sl2">Gəlir girişi</span>
+    </div>
+    <div class="step-connector" id="sc2"></div>
+    <div class="step-dot-wrap">
+      <div class="step-dot" id="sd3">3</div>
+      <span class="step-dot-label" id="sl3">Rəsmi xülasə</span>
+    </div>
+  </div>
+
+  <!-- ═══ PAGE 1 ═══ -->
+  <div id="page1">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">👤</div>
+        <div>
+          <div class="card-title">İstifadəçi məlumatları</div>
+          <div class="card-subtitle">Şəxsi məlumatları daxil edin</div>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Ad</label>
+          <input id="firstName" type="text" placeholder="Əli">
+        </div>
+        <div class="field">
+          <label>Soyad</label>
+          <input id="lastName" type="text" placeholder="Əliyev">
+        </div>
+        <div class="field">
+          <label>Yaş</label>
+          <input id="age" type="number" placeholder="28" min="18" max="99">
+        </div>
+        <div class="field">
+          <label>Lokasyon</label>
+          <input id="location" type="text" placeholder="Bakı, Azərbaycan">
+        </div>
+        <div class="field">
+          <label>Günlük çalışma saati</label>
+          <input id="dailyHours" type="number" placeholder="8" min="1" max="24">
+        </div>
+        <div class="field">
+          <label>Əlavə məlumat (v.s.)</label>
+          <input id="extra" type="text" placeholder="İsteğe bağlı">
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="card-header" style="margin-bottom:1rem; border-bottom:none; padding-bottom:0">
+        <div class="card-icon" style="background:#f0f4ff; color:var(--accent)">📢</div>
+        <div>
+          <div class="card-title">Reklam planı seçimi</div>
+          <div class="card-subtitle">İstifadəçiyə uyğun planı seçin</div>
+        </div>
+      </div>
+
+      <div class="plan-grid">
+        <div class="plan-card selected" id="pc1" onclick="selectPlan(1)">
+          <div class="plan-tier">Başlanğıc</div>
+          <div class="plan-price">150 <sub>AZN/ay</sub></div>
+          <div class="plan-divider"></div>
+          <div class="plan-features">
+            <strong>10</strong> reklam / gün<br>
+            <strong>1 AZN</strong> / reklam<br>
+            Maks. <strong>10 AZN</strong> / gün<br>
+            ~<strong>300 AZN</strong> / ay
+          </div>
+        </div>
+        <div class="plan-card" id="pc2" onclick="selectPlan(2)">
+          <div class="plan-badge">Populyar</div>
+          <div class="plan-tier">Standart</div>
+          <div class="plan-price">300 <sub>AZN/ay</sub></div>
+          <div class="plan-divider"></div>
+          <div class="plan-features">
+            <strong>20</strong> reklam / gün<br>
+            <strong>1 AZN</strong> / reklam<br>
+            Maks. <strong>20 AZN</strong> / gün<br>
+            ~<strong>600 AZN</strong> / ay
+          </div>
+        </div>
+        <div class="plan-card" id="pc3" onclick="selectPlan(3)">
+          <div class="plan-tier">Premium</div>
+          <div class="plan-price">500 <sub>AZN/ay</sub></div>
+          <div class="plan-divider"></div>
+          <div class="plan-features">
+            <strong>30</strong> reklam / gün<br>
+            <strong>1 AZN</strong> / reklam<br>
+            Maks. <strong>30 AZN</strong> / gün<br>
+            ~<strong>900 AZN</strong> / ay
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-box">
+          <div class="metric-box-label">Günlük reklam</div>
+          <div class="metric-box-value" id="m_ads">10 <span class="metric-box-unit">ədəd</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-box-label">Maks. günlük qazanc</div>
+          <div class="metric-box-value" id="m_daily">10 <span class="metric-box-unit">AZN</span></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-box-label">Təxmini aylıq qazanc</div>
+          <div class="metric-box-value" id="m_monthly">300 <span class="metric-box-unit">AZN</span></div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="goPage2()">
+          Növbəti: Gəlir girişi
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PAGE 2 ═══ -->
+  <div id="page2" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:#f0fdf4; color:#059669">💰</div>
+        <div>
+          <div class="card-title">Gəlir girişi</div>
+          <div class="card-subtitle">Bu istifadəçi üçün gəlir məlumatlarını daxil edin</div>
+        </div>
+      </div>
+
+      <div id="userSummaryTop"></div>
+      <div class="divider"></div>
+
+      <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-muted); margin-bottom:1rem">Gəlir parametrləri</div>
+
+      <div class="income-row">
+        <label>Günlük sabit gəlir</label>
+        <input id="customDaily" type="number" placeholder="0.00" min="0" step="0.01" oninput="updateIncome()">
+        <span class="unit">AZN/gün</span>
+      </div>
+      <div class="income-row">
+        <label>Bonus / əlavə ödəniş</label>
+        <input id="bonusAmount" type="number" placeholder="0.00" min="0" step="0.01" oninput="updateIncome()">
+        <span class="unit">AZN/ay</span>
+      </div>
+      <div class="income-row">
+        <label>Aktiv iş günü (ay üzrə)</label>
+        <input id="activeDays" type="number" placeholder="30" min="1" max="31" value="30" oninput="updateIncome()">
+        <span class="unit">gün</span>
+      </div>
+
+      <div class="note">
+        ℹ️ Gündəlik gəliri daxil etdikdən sonra sistem aylıq ümumi gəliri və plan haqqı düşüldükdən sonrakı xalis məbləği avtomatik hesablayır.
+      </div>
+
+      <div class="divider"></div>
+      <div id="incomePreview"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goPage1()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13 8H3M7 12l-4-4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Geri
+        </button>
+        <button class="btn btn-primary" onclick="goPage3()">
+          Rəsmi xülasəyə bax
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PAGE 3 ═══ -->
+  <div id="page3" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:#fefce8; color:#d97706">📄</div>
+        <div>
+          <div class="card-title">Rəsmi xülasə</div>
+          <div class="card-subtitle">İstifadəçiyə göndəriləcək sənəd</div>
+        </div>
+      </div>
+
+      <div class="summary-doc" id="summaryDoc"></div>
+
+      <div class="btn-row" style="margin-top:1.25rem">
+        <button class="btn btn-ghost" onclick="goPage2()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13 8H3M7 12l-4-4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Redaktə et
+        </button>
+        <button class="btn btn-ghost" onclick="resetAll()">
+          🔄 Yeni istifadəçi
+        </button>
+        <button class="btn btn-copy" id="copyBtn" onclick="copySummary()">
+          📋 Mətni kopyala
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const plans = {
+  1:{name:'Başlanğıc', price:150, ads:10, perAd:1},
+  2:{name:'Standart',  price:300, ads:20, perAd:1},
+  3:{name:'Premium',   price:500, ads:30, perAd:1}
+};
+let sel = 1;
+
+function selectPlan(n){
+  sel = n;
+  [1,2,3].forEach(i=>{
+    document.getElementById('pc'+i).className = 'plan-card'+(i===n?' selected':'');
+  });
+  const p = plans[n];
+  const d = p.ads * p.perAd;
+  document.getElementById('m_ads').innerHTML    = p.ads+' <span class="metric-box-unit">ədəd</span>';
+  document.getElementById('m_daily').innerHTML  = d+' <span class="metric-box-unit">AZN</span>';
+  document.getElementById('m_monthly').innerHTML= (d*30)+' <span class="metric-box-unit">AZN</span>';
+}
+
+function stepUI(active){
+  const prog = {1:'33%', 2:'66%', 3:'100%'};
+  document.getElementById('progressBar').style.width = prog[active];
+  document.getElementById('topStepLabel').textContent = 'Addım '+active+' / 3';
+  [1,2,3].forEach(i=>{
+    const dot = document.getElementById('sd'+i);
+    const lbl = document.getElementById('sl'+i);
+    if(i < active){ dot.className='step-dot done'; dot.textContent=''; lbl.className='step-dot-label'; }
+    else if(i===active){ dot.className='step-dot active'; dot.textContent=i; lbl.className='step-dot-label active'; }
+    else{ dot.className='step-dot'; dot.textContent=i; lbl.className='step-dot-label'; }
+    if(i<3) document.getElementById('sc'+i).className='step-connector'+(i<active?' done':'');
+  });
+}
+
+function showPage(n){
+  ['page1','page2','page3'].forEach((id,i)=>{
+    document.getElementById(id).className = (i+1===n)?'':'hidden';
+  });
+  stepUI(n);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function goPage1(){ showPage(1); }
+
+function goPage2(){
+  const fn = document.getElementById('firstName').value.trim();
+  const ln = document.getElementById('lastName').value.trim();
+  if(!fn||!ln){ alert('Zəhmət olmasa ad və soyad daxil edin.'); return; }
+  showPage(2);
+  renderUserTop();
+  updateIncome();
+}
+
+function goPage3(){
+  const d = parseFloat(document.getElementById('customDaily').value)||0;
+  if(!d){ alert('Zəhmət olmasa günlük gəliri daxil edin.'); return; }
+  showPage(3);
+  renderSummaryDoc();
+}
+
+function renderUserTop(){
+  const p = plans[sel];
+  const fn = document.getElementById('firstName').value.trim();
+  const ln = document.getElementById('lastName').value.trim();
+  const age= document.getElementById('age').value;
+  const loc= document.getElementById('location').value;
+  const hrs= document.getElementById('dailyHours').value;
+  const ext= document.getElementById('extra').value;
+  document.getElementById('userSummaryTop').innerHTML = `
+    <table class="info-table">
+      <tr><td>Ad Soyad</td><td>${fn} ${ln}</td></tr>
+      ${age?`<tr><td>Yaş</td><td>${age}</td></tr>`:''}
+      ${loc?`<tr><td>Lokasyon</td><td>${loc}</td></tr>`:''}
+      ${hrs?`<tr><td>Günlük çalışma saati</td><td>${hrs} saat</td></tr>`:''}
+      <tr><td>Seçilmiş plan</td><td><span class="badge">${p.name} — ${p.price} AZN/ay</span></td></tr>
+      ${ext?`<tr><td>Əlavə məlumat</td><td>${ext}</td></tr>`:''}
+    </table>`;
+}
+
+function updateIncome(){
+  const p = plans[sel];
+  const d  = parseFloat(document.getElementById('customDaily').value)||0;
+  const b  = parseFloat(document.getElementById('bonusAmount').value)||0;
+  const days = parseInt(document.getElementById('activeDays').value)||30;
+  const gross = d*days + b;
+  const net   = gross - p.price;
+  const color = net>=0?'var(--green)':'var(--red)';
+  document.getElementById('incomePreview').innerHTML = `
+    <div class="metric-row">
+      <div class="metric-box">
+        <div class="metric-box-label">Günlük gəlir</div>
+        <div class="metric-box-value">${d.toFixed(2)} <span class="metric-box-unit">AZN</span></div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-box-label">Brüt aylıq gəlir</div>
+        <div class="metric-box-value">${gross.toFixed(2)} <span class="metric-box-unit">AZN</span></div>
+      </div>
+      <div class="metric-box" style="border-color:${color}30">
+        <div class="metric-box-label">Xalis aylıq (plan düşüldü)</div>
+        <div class="metric-box-value" style="color:${color}">${net.toFixed(2)} <span class="metric-box-unit">AZN</span></div>
+      </div>
+    </div>`;
+}
+
+function renderSummaryDoc(){
+  const p = plans[sel];
+  const fn  = document.getElementById('firstName').value.trim();
+  const ln  = document.getElementById('lastName').value.trim();
+  const age = document.getElementById('age').value;
+  const loc = document.getElementById('location').value;
+  const hrs = document.getElementById('dailyHours').value;
+  const ext = document.getElementById('extra').value;
+  const d   = parseFloat(document.getElementById('customDaily').value)||0;
+  const b   = parseFloat(document.getElementById('bonusAmount').value)||0;
+  const days= parseInt(document.getElementById('activeDays').value)||30;
+  const gross = d*days + b;
+  const net   = gross - p.price;
+  const today = new Date().toLocaleDateString('az-AZ',{year:'numeric',month:'long',day:'numeric'});
+
+  const metaArr = [];
+  if(loc) metaArr.push(loc);
+  if(age) metaArr.push(age+' yaş');
+  if(hrs) metaArr.push('Gündəlik '+hrs+' saat');
+
+  const pkgs = [1,2,3].map(i=>{
+    const q = plans[i];
+    const isActive = i===sel;
+    return `<div class="pkg-card${isActive?' active-pkg':''}">
+      ${isActive?`<div class="active-pkg-label">Seçilmiş plan</div>`:''}
+      <div class="pkg-name">${q.name}</div>
+      <div class="pkg-price">${q.price} <span>AZN/ay</span></div>
+      <div class="pkg-details">Gündə ${q.ads} reklam<br>${q.perAd} AZN / reklam<br>Maks. ${q.ads*q.perAd} AZN/gün<br>~${q.ads*q.perAd*30} AZN/ay qazanc</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('summaryDoc').innerHTML = `
+    <div class="summary-doc-header">
+      <div>
+        <div class="summary-doc-logo">Ad<span>Panel</span> — Gəlir Hesabatı</div>
+        <div class="summary-doc-date">${today}</div>
+        <div class="summary-doc-name">${fn} ${ln}</div>
+        <div class="summary-doc-meta">${metaArr.join(' · ')}${ext?' · '+ext:''}</div>
+      </div>
+    </div>
+    <div class="summary-doc-body">
+      <div class="summary-section-title">Plan məlumatları</div>
+      <table class="info-table">
+        <tr><td>Seçilmiş plan</td><td><span class="badge">${p.name}</span></td></tr>
+        <tr><td>Aylıq abunəlik haqqı</td><td>${p.price} AZN</td></tr>
+        <tr><td>Gündəlik maks. reklam</td><td>${p.ads} reklam</td></tr>
+        <tr><td>Reklam başına qazanc</td><td>${p.perAd} AZN</td></tr>
+        <tr><td>Aktiv iş günü / ay</td><td>${days} gün</td></tr>
+        ${b>0?`<tr><td>Bonus / əlavə ödəniş</td><td>+${b.toFixed(2)} AZN</td></tr>`:''}
+      </table>
+
+      <div class="highlight-strip">
+        <div>
+          <div class="highlight-strip-label">Aylıq xalis maaşınız</div>
+          <div class="highlight-strip-sub">Plan haqqı düşüldükdən sonra</div>
+        </div>
+        <div>
+          <span class="highlight-strip-value">${net.toFixed(2)}</span>
+          <span class="highlight-strip-currency">AZN</span>
+        </div>
+      </div>
+
+      <div class="summary-section-title" style="margin-top:1.5rem">Reklam hesabı qiymətləri</div>
+      <div class="pkg-row">${pkgs}</div>
+    </div>
+    <div class="summary-footer">
+      Bu sənəd AdPanel sistemi tərəfindən avtomatik yaradılmışdır. · ${today}
+    </div>`;
+}
+
+function copySummary(){
+  const el = document.getElementById('summaryDoc');
+  const text = el.innerText;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✓ Kopyalandı';
+    setTimeout(()=>{ btn.innerHTML = '📋 Mətni kopyala'; }, 2000);
+  });
+}
+
+function resetAll(){
+  ['firstName','lastName','age','location','dailyHours','extra','customDaily','bonusAmount'].forEach(id=>{
+    document.getElementById(id).value='';
+  });
+  document.getElementById('activeDays').value='30';
+  sel=1;
+  selectPlan(1);
+  goPage1();
+}
+</script>
+</body>
+</html>
